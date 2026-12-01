@@ -108,5 +108,5 @@ def run(seed):
 if __name__ == "__main__":
     n = int(sys.argv[2]) if len(sys.argv) > 2 else 30
     res = {s: run(s) for s in range(n)}
-    json.dump(res, open("/home/claude/repro/results_cell69.json", "w"), indent=1)
+    json.dump(res, open("results/baseline/results_cell69.json", "w"), indent=1)
     print("saved", n, "seeds")
