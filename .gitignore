@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+results/audit/
+notebooks/classifier_metrics.csv
+notebooks/confusion_matrices.csv
+original_repo/
