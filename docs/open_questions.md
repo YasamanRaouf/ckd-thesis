@@ -1,7 +1,7 @@
 # Open questions
 
 Unresolved items about the baseline study and our reproduction. Last updated: 2026-12-01.
-Move an item to `audit_log.md` (as a finding) once it is resolved, and note how.
+When an item is resolved, move it to the **Resolved** table at the bottom and record the outcome in `audit_log.md` (as a finding or a run-log entry).
 
 Priority: **H** blocks the baseline freeze, **M** should be answered before the extensions start, **L** nice to know.
 
@@ -13,12 +13,18 @@ Priority: **H** blocks the baseline freeze, **M** should be answered before the 
 | Q4 | H | Which run produced Table 3 ("before tuning")? Its LGBM and DT "after tuning" values equal Table 4's F1 scores, not the accuracies | Table 3 cannot be reproduced until its definition is clear | Search the notebooks for the 97.22 / 96.30 / 95.37 / 96.03 values; otherwise re-run untuned models under Protocol A and compare |
 | Q5 | M | The ANN: text says two hidden layers and Adam; Table 2 says one layer of 64 and SGD. Cell 69 uses `hidden_layer_sizes=(64,)`, `solver='sgd'`. Which is the real model? Also, earlier reading suggested an ANN cell with a hard-coded test accuracy of 0.9733 that differs from the 99.07 % in Table 4 *(to re-verify in the notebook 01 dump)* | The ANN is one of the four "best" models | Inspect the ANN cells in the dumps; document the setup actually used |
 | Q6 | M | What do `ckd.ipynb` and `ckd renewed (4).ipynb` contain? Earlier reading suggested `ckd renewed (4)` has a clean 280/120 split without SMOTE, where logistic regression reaches about 98.3 %, and some hard-coded accuracy lists *(to re-verify)* | These may be the authors' honest-split runs or the source of other reported numbers | Read both dumps cell by cell; record findings in `audit_log.md` |
-| Q7 | M | Does LightGBM 4.5.0 (project) vs 4.1.0 (our Linux runs) change the LGBM results beyond seed noise? The authors' version is unknown | The environment must not hide a difference | Run the 30-seed script on macOS and compare the LGBM distribution with F11/F12 |
-| Q8 | H | Does the script stay equivalent to the authors' notebook in the **project** environment (macOS arm64)? | The equivalence so far was shown on Linux only | Run notebook 02 on the Mac for seed 0, then at least two more seeds |
 | Q9 | M | What is the effect of `app.py`'s missing scaling and inverted `rbc`/`pc`/`appetite` encodings on real predictions? | Only relevant if the app is used as a baseline artefact; a clear defect to report | Run the same raw rows through the app's preprocessing and the notebook's preprocessing; compare predictions (needs Q2 for the right model) |
 | Q10 | M | How large is the total effect of the leakage patterns (imputation before split, SMOTE before the second split, hard-coded tuned parameters)? | Defines the honest baseline for every extension | Phase 2: split first; impute, scale and SMOTE inside each training fold; repeated stratified CV; compare with Protocols A and B |
 | Q11 | M | Is `data/raw/kidney_disease.csv` (26 columns, with `id` and `classification`) the same data as the UCI release (Rubini et al., 2015)? The file may be a re-packaged copy | Needed for correct citation and for any claim about "the UCI dataset" | Download the official UCI files, compare row by row (after mapping column names) and note differences |
 | Q12 | L | The authors' repository README describes a different task (credit-card risk) and its Hugging Face link differs from the one in the paper *(from reading; links not opened)* | Minor; affects how much the repository documentation can be trusted | Open both links and record what they show |
 | Q13 | L | The authors' repository has no license file in the copy we received. What does the upstream repository say? | Decides whether code from it may be redistributed | Check the upstream repository; if still unclear, ask the authors |
 | Q14 | L | The paper says 23 features, the data and code have 24. Which one is correct, and is the 24th the target? | Description accuracy | Count features after dropping `id` and the target; compare with the paper's list (anaemia vs. "aanemia" column rename) |
-| Q15 | M | What is our acceptance criterion for "baseline reproduced"? Proposed in `audit_log.md`, section 5 | Needed to freeze the baseline (`git tag baseline-frozen`) | Agree on it with the supervisor |
+| Q15 | M | What is our acceptance criterion for "baseline reproduced"? Proposed in `audit_log.md`, section 5 | Needed to freeze the baseline (`git tag baseline-frozen`) | Agree on it with the supervisor. **Status:** both parts hold (paper values inside the 30-seed ranges; script equivalent to the notebook for seeds 0, 1, 7 on the project machine), see `audit_log.md` section 5. The criterion covers Table 4 only |
+| Q16 | L | Are the per-seed results (not only the summary statistics) identical between the Linux and macOS runs? (Seed 0, Protocol A: identical on both machines, from the notebook 02 outputs; other seeds not compared.) | Would show that results are platform-independent, not merely similar | Compare the two `results_cell69.json` files seed by seed (confusion matrices per model and protocol) |
+
+## Resolved
+
+| ID | Question | Answer | Evidence | Date |
+|----|----------|--------|----------|------|
+| Q7 | Does LightGBM 4.5.0 (project, macOS arm64) vs 4.1.0 (Linux runs) change the results beyond seed noise? | Not in the 30-seed summary statistics: all 12 model x protocol cells (mean, sd, min, max) are identical to two decimals. Per-seed identity was not checked (see Q16) | 30-seed runs on both machines, `audit_log.md` section 4 | 2026-12-01 |
+| Q8 | Does the script stay equivalent to the authors' notebook in the project environment (macOS arm64)? | Yes for seeds 0, 1 and 7: all six confusion matrices equal for seed 0 (full table seen); `EQUIVALENT` for seeds 1 and 7 (result line only), test set 108 rows in both | Notebook 02 on macOS, `audit_log.md` section 4 | 2026-12-01 |
